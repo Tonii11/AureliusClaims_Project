@@ -1,0 +1,63 @@
+@model CMCS.Models.Claim
+
+@{
+    ViewData["Title"] = "Submit Claim";
+}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="card-title">Submit Monthly Claim</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="SubmitClaim" enctype="multipart/form-data" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="HoursWorked" class="control-label"></label>
+                                <input asp-for="HoursWorked" class="form-control" />
+                                <span asp-validation-for="HoursWorked" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="HourlyRate" class="control-label"></label>
+                                <input asp-for="HourlyRate" class="form-control" />
+                                <span asp-validation-for="HourlyRate" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="AdditionalNotes" class="control-label"></label>
+                        <textarea asp-for="AdditionalNotes" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="AdditionalNotes" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="control-label">Supporting Documents</label>
+                        <input type="file" name="documents" multiple class="form-control-file"
+                               accept=".pdf,.docx,.xlsx,.jpg,.png" />
+                        <small class="form-text text-muted">
+                            You can upload multiple files (PDF, Word, Excel, Images). Maximum file size: 10MB per file.
+                        </small>
+                    </div>
+
+                    <div class="form-group mt-4">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-paper-plane"></i> Submit Claim
+                        </button>
+                        <a asp-action="Dashboard" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

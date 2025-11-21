@@ -1,0 +1,135 @@
+@model IEnumerable<CMCS.Models.Claim>
+
+    @{
+    ViewData["Title"] = "Coordinator Dashboard";
+    }
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h3 class="card-title">Pending Claims for Approval</h3>
+                </div>
+                <div class="card-body">
+                    @if (!Model.Any())
+                {
+                    <div class="alert alert-info">
+                        <h5>No pending claims found.</h5>
+                        <p class="mb-0">All claims have been processed.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Lecturer</th>
+                                    <th>Submission Date</th>
+                                    <th>Hours</th>
+                                    <th>Rate</th>
+                                    <th>Total Amount</th>
+                                    <th>Documents</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var claim in Model)
+                                {
+                                <tr>
+                                    <td>@claim.Lecturer?.FullName</td>
+                                    <td>@claim.SubmissionDate.ToString("dd/MM/yyyy")</td>
+                                    <td>@claim.HoursWorked</td>
+                                    <td>R @claim.HourlyRate</td>
+                                    <td><strong>R @claim.TotalAmount</strong></td>
+                                    <td>
+                                        @if (claim.Documents.Any())
+                                            {
+                                        <span class="badge badge-success">@claim.Documents.Count</span>
+                                            }
+                                            else
+                                            {
+                                        <span class="badge badge-warning">None</span>
+                                            }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-action="ClaimDetails" asp-route-id="@claim.Id"
+                                               class="btn btn-info" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-success"
+                                                    data-toggle="modal" data-target="#approveModal@(claim.Id)"
+                                                    title="Approve Claim">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-danger"
+                                                    data-toggle="modal" data-target="#rejectModal@(claim.Id)"
+                                                    title="Reject Claim">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+
+                                        <!-- Approve Modal -->
+                                        <div class="modal fade" id="approveModal@(claim.Id)" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Approve Claim</h5>
+                                                        <button type="button" class="close" data-dismiss="modal">
+                                                            <span>&times;</span>
+                                                        </button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <p>Are you sure you want to approve this claim from @claim.Lecturer?.FullName?</p>
+                                                        <p><strong>Amount: R @claim.TotalAmount</strong></p>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <form asp-action="ApproveClaim" method="post">
+                                                            <input type="hidden" name="id" value="@claim.Id" />
+                                                            <button type="submit" class="btn btn-success">Yes, Approve</button>
+                                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Reject Modal -->
+                                        <div class="modal fade" id="rejectModal@(claim.Id)" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Reject Claim</h5>
+                                                        <button type="button" class="close" data-dismiss="modal">
+                                                            <span>&times;</span>
+                                                        </button>
+                                                    </div>
+                                                    <form asp-action="RejectClaim" method="post">
+                                                        <div class="modal-body">
+                                                            <p>Please provide a reason for rejecting this claim from @claim.Lecturer?.FullName:</p>
+                                                            <div class="form-group">
+                                                                <textarea name="rejectionReason" class="form-control" rows="3"
+                                                                          placeholder="Enter rejection reason..." required></textarea>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <input type="hidden" name="id" value="@claim.Id" />
+                                                            <button type="submit" class="btn btn-danger">Reject Claim</button>
+                                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                </div>
+            </div>
+        </div>
+    </div>

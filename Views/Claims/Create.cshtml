@@ -1,0 +1,58 @@
+@model ContractClaims.Web.Models.Claim
+@{
+    ViewData["Title"] = "Submit Claim";
+}
+<h2>Submit Claim</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data" oninput="calcTotal()">
+    <div class="form-group">
+        <label>Hours Worked</label>
+        <input asp-for="HoursWorked" class="form-control" step="0.25" />
+        <span asp-validation-for="HoursWorked" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label>Hourly Rate</label>
+        <input asp-for="HourlyRate" class="form-control" step="0.01" />
+        <span asp-validation-for="HourlyRate" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label>Total</label>
+        <input id="total" class="form-control" readonly />
+    </div>
+    <div class="form-group">
+        <label>Notes</label>
+        <textarea asp-for="Notes" class="form-control"></textarea>
+    </div>
+    <div class="form-group">
+        <label>Supporting Document (.pdf, .docx, .xlsx) - max 5MB</label>
+        <input type="file" name="upload" id="upload" class="form-control-file" />
+        <small id="fileName"></small>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg">Submit Claim</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function calcTotal() {
+            var h = parseFloat($('input[name="HoursWorked"]').val()) || 0;
+            var r = parseFloat($('input[name="HourlyRate"]').val()) || 0;
+            $('#total').val((h * r).toFixed(2));
+        }
+        $('#upload').on('change', function () {
+            var f = $(this)[0].files[0];
+            if (!f) { $('#fileName').text(''); return; }
+            $('#fileName').text('Selected: ' + f.name + ' (' + Math.round(f.size/1024) + ' KB)');
+            // client-side basic validation
+            if (f.size > 5 * 1024 * 1024) {
+                alert('File too large (max 5MB).');
+                $(this).val('');
+                $('#fileName').text('');
+            }
+            var allowed = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+            // mime-type check is not fully reliable but gives an extra layer
+        });
+    </script>
+}
